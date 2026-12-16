@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Seat Booking</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>🎬 Movie Seat Booking</h1>
+        <p class="subtitle">Book your favourite movie seat!</p>
+
+        <div class="booking-form">
+            <input type="text" id="username" placeholder="Enter Username">
+            <input type="number" id="seatNumber" placeholder="Enter Seat Number" min="1">
+            <button id="addBtn">Add Booking</button>
+            <button id="cancelBtn" class="cancel-btn" hidden>Cancel Edit</button>
+        </div>
+
+        <div class="summary">
+            <h3>Total Bookings: <span id="totalBookings">0</span></h3>
+        </div>
+
+        <input
+            type="number"
+            id="searchSeat"
+            placeholder="Search by seat number"
+            min="1"
+        >
+
+        <h2>Booking Details</h2>
+        <ul id="bookingList"></ul>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="index.js"></script>
+</body>
+</html>
