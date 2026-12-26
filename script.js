@@ -22,7 +22,7 @@ async function getBookings() {
 
 // 4. Show bookings on screen
 function showBookings() {
-    bookingList.innerHTML = "";               // clear old list
+    bookingList.innerHTML = "";               
     totalBookings.textContent = bookings.length;
 
     const search = searchInput.value;
