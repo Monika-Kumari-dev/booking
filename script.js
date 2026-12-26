@@ -1,4 +1,4 @@
-const API_URL = "https://6b225db341ba3cb43e905bd6.mockapi.io/bookings";
+const API_URL = "https://6b225db341ba3cb43e905bd5.mockapi.io/bookings";
 
 // 1. Get HTML elements
 const usernameInput = document.getElementById("username");
@@ -26,7 +26,7 @@ async function getBookings() {
 
 // 4. Show bookings on screen
 function showBookings() {
-    bookingList.innerHTML = "";               // clear old list
+    bookingList.innerHTML = "";              
     totalBookings.textContent = bookings.length;
 
     const search = searchInput.value.trim();
