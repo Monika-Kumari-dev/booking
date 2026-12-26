@@ -1,7 +1,6 @@
-// MockAPI endpoint (resource name: bookings)
 const API_URL = "https://6b225db341ba3cb43e905bd6.mockapi.io/bookings";
 
-// Get the HTML elements
+// 1. Get HTML elements
 const usernameInput = document.getElementById("username");
 const seatInput = document.getElementById("seatNumber");
 const searchInput = document.getElementById("searchSeat");
@@ -10,35 +9,36 @@ const cancelBtn = document.getElementById("cancelBtn");
 const bookingList = document.getElementById("bookingList");
 const totalBookings = document.getElementById("totalBookings");
 
-let bookings = []; // all bookings from the API
-let editId = null; // id of the booking being edited (null = adding new)
+// 2. Variables
+let bookings = [];  // list of all bookings
+let editId = null;  // null = adding, otherwise = id of booking being edited
 
-// GET: load all bookings from the API
+// 3. GET: fetch bookings from API
 async function getBookings() {
     const response = await axios.get(API_URL);
     bookings = response.data;
-    displayBookings();
+    showBookings();
 }
 
-// Show bookings on the page (filtered by the search box)
-function displayBookings() {
-    bookingList.innerHTML = "";
+// 4. Show bookings on screen
+function showBookings() {
+    bookingList.innerHTML = "";               // clear old list
     totalBookings.textContent = bookings.length;
 
-    const search = searchInput.value.trim();
-    const filtered = bookings.filter(
-        b => search === "" || String(b.seatNumber) === search
-    );
+    const search = searchInput.value;
+    let found = false;
 
-    if (filtered.length === 0) {
-        bookingList.innerHTML = '<li class="empty">No bookings found.</li>';
-        return;
-    }
+    for (const booking of bookings) {
+        // if user typed a seat number, skip other seats
+        if (search !== "" && booking.seatNumber != search) {
+            continue;
+        }
 
-    filtered.forEach(booking => {
+        found = true;
+
         const li = document.createElement("li");
         li.innerHTML = `
-            <div class="booking-info">
+            <div>
                 <strong>Name: ${booking.username}</strong>
                 <div>Seat Number: ${booking.seatNumber}</div>
             </div>
@@ -47,45 +47,53 @@ function displayBookings() {
                 <button class="delete-btn">Delete</button>
             </div>`;
 
-        li.querySelector(".edit-btn").onclick = () => editBooking(booking);
-        li.querySelector(".delete-btn").onclick = () => deleteBooking(booking.id);
+        li.querySelector(".edit-btn").onclick = function () {
+            editBooking(booking);
+        };
+        li.querySelector(".delete-btn").onclick = function () {
+            deleteBooking(booking.id);
+        };
 
         bookingList.appendChild(li);
-    });
+    }
+
+    if (found === false) {
+        bookingList.innerHTML = '<li class="empty">No bookings found.</li>';
+    }
 }
 
-// POST (add) or PUT (update) a booking
-addBtn.addEventListener("click", async () => {
+// 5. Add or update a booking
+addBtn.addEventListener("click", async function () {
     const username = usernameInput.value.trim();
     const seatNumber = Number(seatInput.value);
 
-    if (!username || !seatNumber) {
+    // check empty input
+    if (username === "" || seatNumber === 0) {
         alert("Please enter username and seat number.");
         return;
     }
 
-    // Seat already taken by someone else?
-    const taken = bookings.some(
-        b => b.seatNumber === seatNumber && b.id !== editId
-    );
-    if (taken) {
-        alert("This seat is already booked!");
-        return;
+    // check if seat is already booked by someone else
+    for (const booking of bookings) {
+        if (booking.seatNumber === seatNumber && booking.id !== editId) {
+            alert("This seat is already booked!");
+            return;
+        }
     }
 
-    const data = { username, seatNumber };
+    const data = { username: username, seatNumber: seatNumber };
 
-    if (editId) {
-        await axios.put(`${API_URL}/${editId}`, data);
+    if (editId === null) {
+        await axios.post(API_URL, data);                  // POST = add
     } else {
-        await axios.post(API_URL, data);
+        await axios.put(API_URL + "/" + editId, data);    // PUT = update
     }
 
     resetForm();
     getBookings();
 });
 
-// Fill the form with the booking to edit
+// 6. Edit: put booking details back into the form
 function editBooking(booking) {
     usernameInput.value = booking.username;
     seatInput.value = booking.seatNumber;
@@ -94,14 +102,13 @@ function editBooking(booking) {
     cancelBtn.hidden = false;
 }
 
-// DELETE a booking
+// 7. DELETE a booking
 async function deleteBooking(id) {
-    if (!confirm("Delete this booking?")) return;
-    await axios.delete(`${API_URL}/${id}`);
+    await axios.delete(API_URL + "/" + id);
     getBookings();
 }
 
-// Clear the form and go back to "add" mode
+// 8. Reset form back to "add" mode
 function resetForm() {
     usernameInput.value = "";
     seatInput.value = "";
@@ -110,7 +117,7 @@ function resetForm() {
     cancelBtn.hidden = true;
 }
 
-searchInput.addEventListener("input", displayBookings);
+// 9. Events and first load
+searchInput.addEventListener("input", showBookings);
 cancelBtn.addEventListener("click", resetForm);
-
 getBookings();
